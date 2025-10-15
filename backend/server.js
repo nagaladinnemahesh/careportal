@@ -15,6 +15,9 @@ app.use(express.json());
 // Database connection
 connectDB()
 
+// Routes
+app.use('/api/users', require('./routes/userRoutes'));
+
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
