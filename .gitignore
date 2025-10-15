@@ -1,0 +1,28 @@
+# Node.js / JavaScript
+node_modules/
+dist/
+.env
+npm-debug.log
+yarn-error.log
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Build / Dependency directories
+build/
+out/
