@@ -103,4 +103,72 @@ router.post('/login', async (req,res) => {
     }
 })
 
+router.get('/profile', auth, async (req, res) => {
+  try {
+    res.json({ user: req.user.toJSON() });
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching profile', error: error.message });
+  }
+});
+
+// @route   PUT /api/users/profile
+// @desc    Update user profile
+// @access  Private
+router.put('/profile', auth, async (req, res) => {
+  try {
+    const { name, phone, specialization } = req.body;
+
+    const user = await User.findById(req.userId);
+    
+    if (name) user.name = name;
+    if (phone) user.phone = phone;
+    if (specialization && user.role === 'doctor') user.specialization = specialization;
+
+    await user.save();
+
+    res.json({
+      message: 'Profile updated successfully',
+      user: user.toJSON(),
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Error updating profile', error: error.message });
+  }
+});
+
+// @route   GET /api/users/doctors
+// @desc    Get all doctors
+// @access  Private
+router.get('/doctors', auth, async (req, res) => {
+  try {
+    const doctors = await User.find({ role: 'doctor' }).select('-password');
+    res.json(doctors);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching doctors', error: error.message });
+  }
+});
+
+// @route   GET /api/users/doctors/stats
+// @desc    Get doctor statistics
+// @access  Private (Admin/Doctor)
+router.get('/doctors/stats', auth, authorize('admin', 'doctor'), async (req, res) => {
+  try {
+    const Appointment = require('../models/Appointment');
+    const stats = await Appointment.aggregate([
+      {
+        $group: {
+          _id: '$doctorId',
+          totalAppointments: { $sum: 1 },
+          completedAppointments: {
+            $sum: { $cond: [{ $eq: ['$status', 'completed'] }, 1, 0] }
+          },
+        },
+      },
+    ]);
+
+    res.json(stats);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching statistics', error: error.message });
+  }
+});
+
 module.exports = router
